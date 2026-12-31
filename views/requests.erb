@@ -1,0 +1,16 @@
+<h2>Requests for my items</h2>
+<p class="muted">Messages and requester email addresses are visible only to you and the person who sent the request.</p>
+<% if @requests.empty? %><div class="card empty">No requests yet.</div><% end %>
+<% @requests.each do |request| %>
+  <article class="card">
+    <h3><a href="/items/<%= request['item_id'] %>"><%= request['item_title'] %></a></h3>
+    <p><%= request['message'] %></p>
+    <p>From <strong><%= request['requester_email'] %></strong> · <span class="tag"><%= request['status'] %></span></p>
+    <% if request['status'] == 'pending' %>
+      <div class="actions">
+        <form method="post" action="/requests/<%= request['id'] %>/status"><%== csrf_field %><input type="hidden" name="status" value="accepted"><button type="submit">Accept</button></form>
+        <form method="post" action="/requests/<%= request['id'] %>/status"><%== csrf_field %><input type="hidden" name="status" value="declined"><button class="secondary" type="submit">Decline</button></form>
+      </div>
+    <% end %>
+  </article>
+<% end %>

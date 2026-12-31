@@ -66,6 +66,9 @@ class AppTest < Minitest::Test
     register("requester@example.com")
     post "/items/#{item_id}/requests", message: "I would love to collect this."
     assert_equal 302, last_response.status
+    request_id = ReUseMarket::DB.get_first_value("SELECT id FROM requests")
+    post "/requests/#{request_id}/status", status: "accepted"
+    assert_equal 404, last_response.status
     post "/items/#{item_id}/requests", message: "Duplicate request"
     assert_equal 409, last_response.status
     get "/requests"
@@ -85,6 +88,8 @@ class AppTest < Minitest::Test
   def test_only_owner_can_mark_item_given
     register("owner@example.com")
     item_id = publish
+    post "/items/#{item_id}/requests", message: "I am the owner."
+    assert_equal 403, last_response.status
     post "/logout"
     register("other@example.com")
     post "/items/#{item_id}/given"

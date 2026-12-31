@@ -1,0 +1,12 @@
+<div class="card">
+  <h2>Create your account</h2>
+  <p class="muted">An account lets you publish items, send private requests and manage your listings.</p>
+  <form class="stack" method="post" action="/register">
+    <%== csrf_field %>
+    <label for="email">Email</label><input id="email" type="email" name="email" maxlength="254" autocomplete="email" required>
+    <label for="password">Password (at least 10 characters)</label><input id="password" type="password" name="password" minlength="10" autocomplete="new-password" required>
+    <label for="password_confirmation">Confirm password</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="10" autocomplete="new-password" required>
+    <button type="submit">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a>.</p>
+</div>

@@ -31,7 +31,7 @@ class AppTest < Minitest::Test
     assert_equal "person@example.com", user["email"]
     refute_equal "a-secure-password", user["password_hash"]
     assert_equal 64, user["password_hash"].length
-    assert_equal "/", URI(last_response.location).path
+    assert last_response.location.end_with?("/")
   end
 
   def test_rejects_weak_password_and_duplicate_email

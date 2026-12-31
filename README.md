@@ -1,5 +1,7 @@
 # ReUseMarket
 
+[![tests](https://github.com/ameniarouri-ops/ReUseMarket/actions/workflows/test.yml/badge.svg)](https://github.com/ameniarouri-ops/ReUseMarket/actions/workflows/test.yml)
+
 A community reuse marketplace built with Ruby, Sinatra and SQLite. People can create accounts, publish items they no longer need, discover available items, and contact owners through private requests.
 
 ## Features

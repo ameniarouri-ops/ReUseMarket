@@ -31,7 +31,7 @@ class AppTest < Minitest::Test
     assert_equal "person@example.com", user["email"]
     refute_equal "a-secure-password", user["password_hash"]
     assert_equal 64, user["password_hash"].length
-    assert_equal "/", last_response.location
+    assert_equal "/", URI(last_response.location).path
   end
 
   def test_rejects_weak_password_and_duplicate_email
@@ -39,7 +39,8 @@ class AppTest < Minitest::Test
     assert_equal 422, last_response.status
     register("a@example.com")
     post "/logout"
-    register("A@example.com")
+    post "/register", email: "A@example.com", password: "a-secure-password",
+                       password_confirmation: "a-secure-password"
     assert_equal 409, last_response.status
   end
 

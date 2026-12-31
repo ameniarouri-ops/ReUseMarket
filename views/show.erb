@@ -1,0 +1,30 @@
+<article class="card">
+  <span class="tag"><%= @item['category'] %></span>
+  <h2><%= @item['title'] %></h2>
+  <p><%= @item['description'] %></p>
+  <p class="muted"><%= @item['city'] %></p>
+  <% if @item['given'] == 1 %><p><strong>Already given — thanks for reusing!</strong></p><% end %>
+</article>
+<% if @owner && @item['given'] == 0 %>
+  <div class="card">
+    <h3>Your listing</h3>
+    <p>Only you can manage this item. Review incoming requests from the Requests page.</p>
+    <form method="post" action="/items/<%= @item['id'] %>/given"><%== csrf_field %><button type="submit">Mark as given</button></form>
+  </div>
+<% elsif @item['given'] == 0 && signed_in? %>
+  <div class="card">
+    <h3>Interested in this item?</h3>
+    <% if @existing_request %>
+      <p>Your request is <strong><%= @existing_request['status'] %></strong>.</p>
+    <% else %>
+      <form class="stack" method="post" action="/items/<%= @item['id'] %>/requests">
+        <%== csrf_field %>
+        <label for="message">Send the owner a private message</label>
+        <textarea id="message" name="message" maxlength="600" placeholder="Hi, I'm interested in this item. Is it still available?" required></textarea>
+        <button type="submit">Send request</button>
+      </form>
+    <% end %>
+  </div>
+<% elsif @item['given'] == 0 %>
+  <div class="card"><p><a href="/login?return_to=/items/<%= @item['id'] %>">Log in</a> to send the owner a private request.</p></div>
+<% end %>

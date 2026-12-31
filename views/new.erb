@@ -1,0 +1,12 @@
+<div class="card">
+  <h2>Give an item a second life</h2>
+  <p class="muted">Your contact details are not shown on the public listing. Interested people can send you a private request.</p>
+  <form class="stack" method="post" action="/items">
+    <%== csrf_field %>
+    <label for="title">Item name</label><input id="title" name="title" placeholder="e.g. Wooden desk" maxlength="80" required>
+    <label for="description">Description and condition</label><textarea id="description" name="description" maxlength="1000" required></textarea>
+    <label for="category">Category</label><select id="category" name="category"><% ReUseMarket::CATEGORIES.each do |c| %><option value="<%= c %>"><%= c %></option><% end %></select>
+    <label for="city">City</label><input id="city" name="city" maxlength="60" required>
+    <button type="submit">Publish item</button>
+  </form>
+</div>

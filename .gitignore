@@ -1,0 +1,7 @@
+.bundle/
+vendor/
+*.db
+*.sqlite3
+.env
+.DS_Store
+coverage/

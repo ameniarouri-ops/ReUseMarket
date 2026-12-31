@@ -44,6 +44,13 @@ class ReUseMarket < Sinatra::Base
     CREATE INDEX IF NOT EXISTS idx_requests_owner ON requests(item_id, status);
   SQL
 
+  # Keep legacy starter-database rows hidden: they have no account owner.
+  item_columns = DB.execute("PRAGMA table_info(items)").map { |column| column["name"] }
+  unless item_columns.include?("owner_id")
+    DB.execute("ALTER TABLE items ADD COLUMN owner_id INTEGER REFERENCES users(id)")
+    DB.execute("UPDATE items SET given = 1 WHERE owner_id IS NULL")
+  end
+
   set :session_secret, ENV.fetch("SESSION_SECRET") { SecureRandom.hex(64) }
   set :sessions, httponly: true, same_site: :lax, secure: ENV["RACK_ENV"] == "production"
   set :erb, escape_html: true
@@ -72,7 +79,9 @@ class ReUseMarket < Sinatra::Base
     end
 
     def safe_return_path(path)
-      path.to_s.start_with?("/") && !path.to_s.start_with?("//") ? path : "/"
+      valid = path.to_s.start_with?("/") && !path.to_s.start_with?("//") &&
+               !path.to_s.include?("\\") && !path.to_s.match?(/[\r\n]/)
+      valid ? path : "/"
     end
 
     def password_digest(password, salt)
@@ -112,7 +121,7 @@ class ReUseMarket < Sinatra::Base
     password = params["password"].to_s
     confirmation = params["password_confirmation"].to_s
     halt 422, "Enter a valid email address." unless email.match?(/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/) && email.length <= 254
-    halt 422, "Password must be at least 10 characters." if password.length < 10
+    halt 422, "Password must be between 10 and 128 characters." unless (10..128).cover?(password.length)
     halt 422, "Passwords do not match." unless password == confirmation
 
     salt = SecureRandom.hex(16)
@@ -135,7 +144,8 @@ class ReUseMarket < Sinatra::Base
   post "/login" do
     email = params["email"].to_s.strip.downcase
     user = DB.get_first_row("SELECT * FROM users WHERE email = ?", [email])
-    unless user && password_valid?(params["password"].to_s, user["password_salt"], user["password_hash"])
+    password = params["password"].to_s
+    unless user && password.length <= 128 && password_valid?(password, user["password_salt"], user["password_hash"])
       halt 401, "Email or password is incorrect."
     end
     session.clear

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4faf5">
+  <title><%= @title || "ReUseMarket" %></title>
+  <style>
+    :root{color-scheme:light;--ink:#17301f;--muted:#637568;--green:#14683a;--line:#d5e5d9;--paper:#f4faf5;--card:#fff}
+    *{box-sizing:border-box}body{font:16px/1.55 system-ui,-apple-system,sans-serif;max-width:850px;margin:0 auto;padding:24px 18px;background:var(--paper);color:var(--ink)}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}h1{font-size:1.6rem;margin:0}nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}a{color:var(--green);font-weight:600}button,.button{display:inline-block;border:0;border-radius:9px;background:var(--green);color:white;padding:10px 15px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}button.secondary,.button.secondary{background:#e4f0e7;color:var(--green)}input,textarea,select{font:inherit;padding:11px;border:1px solid #b9cbbd;border-radius:8px;width:100%;background:white;color:var(--ink)}textarea{min-height:110px;resize:vertical}label{display:block;font-weight:650;margin:12px 0 5px}.stack>*{display:block;margin:10px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #17301f08}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inline{display:inline}.inline button{margin:0}.tag{display:inline-block;background:#e8f2e9;color:#28603b;border-radius:99px;padding:3px 9px;font-size:.85rem}.empty{padding:24px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <h1><a href="/" style="text-decoration:none;color:inherit">♻️ ReUseMarket</a></h1>
+  <nav>
+    <a href="/">Browse</a>
+    <% if signed_in? %>
+      <a href="/new">Give an item</a><a href="/my-items">My items</a><a href="/requests">Requests</a>
+      <span class="muted"><%= current_user["email"] %></span>
+      <form class="inline" method="post" action="/logout"><%== csrf_field %><button class="secondary" type="submit">Log out</button></form>
+    <% else %>
+      <a href="/login">Log in</a><a class="button" href="/register">Create account</a>
+    <% end %>
+  </nav>
+</header>
+<main><%== yield %></main>
+</body>
+</html>

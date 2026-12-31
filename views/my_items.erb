@@ -1,0 +1,10 @@
+<h2>My items</h2>
+<% if @items.empty? %><div class="card empty">You haven't published anything yet. <a href="/new">Give an item</a>.</div><% end %>
+<% @items.each do |item| %>
+  <article class="card">
+    <span class="tag"><%= item['category'] %></span>
+    <h3><a href="/items/<%= item['id'] %>"><%= item['title'] %></a></h3>
+    <p class="muted"><%= item['city'] %> · <%= item['given'] == 1 ? 'Given' : 'Available' %></p>
+    <% if item['given'] == 0 %><form method="post" action="/items/<%= item['id'] %>/given"><%== csrf_field %><button type="submit">Mark as given</button></form><% end %>
+  </article>
+<% end %>

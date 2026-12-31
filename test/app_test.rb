@@ -58,10 +58,10 @@ class AppTest < Minitest::Test
   def test_publish_search_and_private_request_flow
     register("owner@example.com")
     item_id = publish("Oak chair")
+    post "/logout"
     get "/items/#{item_id}"
     assert_includes last_response.body, "Oak chair"
     refute_includes last_response.body, "owner@example.com"
-    post "/logout"
 
     register("requester@example.com")
     post "/items/#{item_id}/requests", message: "I would love to collect this."
